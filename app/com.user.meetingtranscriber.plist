@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 템플릿. 밑줄 두 개로 감싼 자리표시자는 install.sh 가 치환해 ~/Library/LaunchAgents/ 에 배치한다. 직접 편집하지 말 것. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.user.meetingtranscriber</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__RUN_SH__</string>
+        <string>--scan</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__PROJECT_DIR__</string>
+
+    <!-- 감시 폴더 변경 시 즉시 기동 -->
+    <key>WatchPaths</key>
+    <array>
+__WATCH_PATHS__
+    </array>
+
+    <!-- WatchPaths 는 iCloud 동기화 타이밍에 따라 누락될 수 있어 15분마다 보완 스캔 -->
+    <key>StartInterval</key>
+    <integer>900</integer>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>MT_PYTHON</key>
+        <string>__PYTHON__</string>
+        <key>LANG</key>
+        <string>ko_KR.UTF-8</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>__LOG_DIR__/launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__LOG_DIR__/launchd.err.log</string>
+</dict>
+</plist>

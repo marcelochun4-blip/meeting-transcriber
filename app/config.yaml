@@ -1,0 +1,88 @@
+# 녹음 자동 전사 설정 예시. config.yaml 로 복사해 값을 채운다.
+# API 키는 이 파일에 절대 쓰지 않는다. 키체인 또는 환경변수만 사용한다.
+# 경로는 ~ 와 $ENV 전개를 지원한다. 상대경로는 이 파일이 있는 폴더 기준이다.
+
+paths:
+  watch_dirs:
+    # 음성 메모 저장소. 접근하려면 전체 디스크 접근 권한이 필요하다 (README 참고)
+    - "~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings"
+  output_dir: "output"        # 로컬 전사 파일 저장 위치
+  archive_dir: null           # 원본 사본 보관 위치. null 이면 보관 안 함
+  work_dir: "work"            # 변환/분할 임시 파일, 락 파일
+  failed_dir: "failed"        # 실패 큐 (원본의 사본)
+  log_dir: "logs"
+  state_db: "state/state.db"
+  glossary_file: "glossary.yaml"
+
+drive:
+  # Drive for desktop 로컬 동기화 폴더. 필수. 존재하지 않으면 자동 생성하지 않고 실패 처리한다.
+  # 예: "~/Library/CloudStorage/GoogleDrive-me@example.com/내 드라이브/회의록"
+  target_dir: "~/Library/CloudStorage/GoogleDrive-<형 구글 계정 이메일>/내 드라이브/회의록"   # ← 형 계정으로 바꿀 것
+  verify_after_copy: true
+  keep_local: true            # false 면 드라이브 복사 검증 후 output_dir 의 로컬 전사 파일을 지운다
+
+secrets:
+  openai:
+    keychain_service: "meeting-transcriber-openai"   # security add-generic-password -s 이 값
+    env: "OPENAI_API_KEY"                             # 키체인에 없을 때 조회할 환경변수 이름
+
+preprocess:
+  bitrate_kbps: 32
+  max_upload_mb: 24
+  min_duration_sec: 15
+  stability_wait_sec: 10
+  stability_tries: 6
+  keep_work_files: false
+
+stt:
+  engine: "local"             # openai | local
+  model: "whisper-1"          # whisper-1 | gpt-4o-transcribe | gpt-4o-mini-transcribe
+  language: null              # 녹음마다 자동 감지 (2026-10-08: "ko" 고정이 영어 회의를 한국어 엉터리 문장으로 바꿔 놓아 변경)
+  prompt: ""                  # 고유명사 힌트
+  cost_per_min_usd: 0.006
+  timeout_sec: 600
+  local:
+    binary: "/opt/homebrew/bin/whisper-cli"
+    model_file: "~/models/ggml-large-v3-turbo.bin"
+    threads: 8                # 맥 스튜디오 성능 코어 수에 맞춰 올려도 됨
+    # 발화 구간 감지(VAD). 끔(기본). 실제 아이폰 녹음에서 발화 앞부분을 잘라먹는 것이 확인됨(2026-09-29).
+    # 켜려면 "~/models/ggml-silero-v5.1.2.bin". 합성 음성 테스트에서는 한/영 전환 시 누락을 막았다
+    # 2026-10-08: 무손실 wav 전처리 + 앞뒤 여유(300ms)로 다시 켬. 10분 발췌 A/B 에서 영어 구간 보존이 좋아지고 환각이 줄었다
+    vad_model: "~/models/ggml-silero-v5.1.2.bin"
+    vad_threshold: 0.35
+    vad_speech_pad_ms: 300
+    vad_min_silence_ms: 500
+    entropy_thold: 2.8
+    logprob_thold: -0.8
+
+# 화자 구분은 2차에서 켭니다 (pyannote 별도 설치 필요).
+diarization:
+  enabled: false
+
+# 회의자료 연결 (2026-11-16). 이 폴더의 PDF/PPTX/DOCX/TXT 중 녹음 시각과 수정 시각이 가장 가까운(window_hours 이내)
+# 자료 하나를 골라 whisper 프롬프트(핵심 용어), 교정, 요약에 쓴다. 용어 추출 결과는 폴더의 .cache/ 에 저장.
+materials:
+  enabled: false
+  dir: "회의자료"
+  window_hours: 12
+
+retry:
+  backoff_sec: [5, 15, 45]
+
+budget:
+  monthly_cap_usd: 30
+
+notify:
+  enabled: true
+
+# 전사 후 회의록 요약. Claude Code(claude -p)를 구독 계정으로 실행하므로 API 과금이 없다.
+# 로그인이 만료되면 요약만 실패하고 전사 파일은 정상 적재된다. 다시 로그인하면 다음 스캔에서 자동으로 채운다.
+summary:
+  enabled: true
+  claude_binary: "~/.local/bin/claude"   # launchd 는 PATH 가 좁으므로 절대경로
+  model: "sonnet"
+  min_duration_sec: 60        # 이보다 짧은 녹음은 요약하지 않는다
+  timeout_sec: 600
+  index_file: "INDEX.txt"      # 드라이브 폴더의 회의 목록 파일
+
+lock_timeout_sec: 3600

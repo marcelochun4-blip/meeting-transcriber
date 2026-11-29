@@ -1,0 +1,10 @@
+{
+  "name": "meeting-transcriber",
+  "version": "1.0.0",
+  "description": "애플워치·아이폰 음성 메모 → 맥에서 자동 전사(whisper, 무료) → Claude 회의록 요약 → 구글 드라이브 '회의록' 폴더. 설치·상태확인·용어사전·로컬전환 명령 포함 (macOS, Apple Silicon 전용)",
+  "author": { "name": "marcelochun4-blip" },
+  "homepage": "https://github.com/marcelochun4-blip/meeting-transcriber",
+  "repository": "https://github.com/marcelochun4-blip/meeting-transcriber",
+  "license": "MIT",
+  "keywords": ["meeting", "transcription", "whisper", "apple-watch", "voice-memos", "korean"]
+}

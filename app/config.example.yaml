@@ -1,0 +1,72 @@
+# 녹음 자동 전사 설정 예시. config.yaml 로 복사해 값을 채운다.
+# API 키는 이 파일에 절대 쓰지 않는다. 키체인 또는 환경변수만 사용한다.
+# 경로는 ~ 와 $ENV 전개를 지원한다. 상대경로는 이 파일이 있는 폴더 기준이다.
+
+paths:
+  watch_dirs:
+    # 음성 메모 저장소. 접근하려면 전체 디스크 접근 권한이 필요하다 (README 참고)
+    - "~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings"
+  output_dir: "output"        # 로컬 전사 파일 저장 위치
+  archive_dir: null           # 원본 사본 보관 위치. null 이면 보관 안 함
+  work_dir: "work"            # 변환/분할 임시 파일, 락 파일
+  failed_dir: "failed"        # 실패 큐 (원본의 사본)
+  log_dir: "logs"
+  state_db: "state/state.db"
+  glossary_file: "glossary.yaml"
+
+drive:
+  # Drive for desktop 로컬 동기화 폴더. 필수. 존재하지 않으면 자동 생성하지 않고 실패 처리한다.
+  # 예: "~/Library/CloudStorage/GoogleDrive-me@example.com/내 드라이브/회의록"
+  target_dir: ""
+  verify_after_copy: true
+  keep_local: true            # false 면 드라이브 복사 검증 후 output_dir 의 로컬 전사 파일을 지운다
+
+secrets:
+  openai:
+    keychain_service: "meeting-transcriber-openai"   # security add-generic-password -s 이 값
+    env: "OPENAI_API_KEY"                             # 키체인에 없을 때 조회할 환경변수 이름
+
+preprocess:
+  bitrate_kbps: 32
+  max_upload_mb: 24
+  min_duration_sec: 15
+  stability_wait_sec: 10
+  stability_tries: 6
+  keep_work_files: false
+
+stt:
+  engine: "openai"            # openai | local
+  model: "whisper-1"          # whisper-1 | gpt-4o-transcribe | gpt-4o-mini-transcribe
+  language: "ko"              # null 이면 자동 감지
+  prompt: ""                  # 고유명사 힌트
+  cost_per_min_usd: 0.006
+  timeout_sec: 600
+  local:
+    binary: ""                # whisper.cpp 실행 파일 (예: /opt/homebrew/bin/whisper-cli)
+    model_file: ""            # 예: ~/models/ggml-large-v3-turbo.bin
+    threads: 4
+    # 발화 구간 감지(VAD). 비우면 사용 안 함(권장). 켜면 무음 환각과 한/영 전환 누락은 줄지만
+    # 실제 녹음에서 발화 앞부분이 잘릴 수 있다
+    # 받기: curl -L -o ~/models/ggml-silero-v5.1.2.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
+    vad_model: ""
+
+retry:
+  backoff_sec: [5, 15, 45]
+
+budget:
+  monthly_cap_usd: 30
+
+notify:
+  enabled: true
+
+# 전사 후 회의록 요약. Claude Code(claude -p)를 구독 계정으로 실행하므로 API 과금이 없다.
+# 로그인이 만료되면 요약만 실패하고 전사 파일은 정상 적재된다. 다시 로그인하면 다음 스캔에서 자동으로 채운다.
+summary:
+  enabled: false
+  claude_binary: "~/.local/bin/claude"   # launchd 는 PATH 가 좁으므로 절대경로
+  model: "sonnet"
+  min_duration_sec: 60        # 이보다 짧은 녹음은 요약하지 않는다
+  timeout_sec: 600
+  index_file: "INDEX.md"      # 드라이브 폴더의 회의 목록 파일
+
+lock_timeout_sec: 3600

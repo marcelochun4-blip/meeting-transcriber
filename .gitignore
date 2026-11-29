@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+app/output/
+app/state/
+app/logs/
+app/work/
+app/failed/
+app/.venv/

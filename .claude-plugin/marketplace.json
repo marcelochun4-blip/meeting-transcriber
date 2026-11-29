@@ -1,0 +1,13 @@
+{
+  "name": "marcelochun-tools",
+  "owner": { "name": "marcelochun4-blip" },
+  "metadata": { "description": "애플워치 녹음을 자동 회의록으로 만드는 맥용 도구" },
+  "plugins": [
+    {
+      "name": "meeting-transcriber",
+      "source": "./plugins/meeting-transcriber",
+      "description": "애플워치·아이폰 음성 메모를 맥에서 자동 전사하고 Claude가 회의록으로 정리해 구글 드라이브에 올립니다 (macOS 전용)",
+      "version": "1.0.0"
+    }
+  ]
+}
