@@ -22,7 +22,7 @@ description: 애플워치·아이폰 음성 메모를 맥에서 자동 전사하
 1. 맥인지 확인: `uname -sm` 이 `Darwin arm64` 가 아니면 설치할 수 없다고 알리고 멈춘다.
 2. 설치 파일 찾기. 이 플러그인 저장소의 `app/설치하기.command` 를 쓴다:
    ```bash
-   S="$(find ~/.claude/plugins -path '*meeting-transcriber*/app/설치하기.command' 2>/dev/null | head -1)"
+   S="$(find ~/.claude/plugins -path '*/app/설치하기.command' 2>/dev/null | head -1)"
    [ -n "$S" ] || { rm -rf /tmp/mt-src && git clone --depth 1 https://github.com/marcelochun4-blip/meeting-transcriber /tmp/mt-src && S=/tmp/mt-src/app/설치하기.command; }
    echo "$S"
    ```
